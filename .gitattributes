@@ -1,0 +1,3 @@
+* text=auto eol=lf
+novel_view/model/** -text whitespace=cr-at-eol
+novel_view/model/vendor_depth_anything_v2/** whitespace=cr-at-eol,-blank-at-eol

@@ -1,0 +1,1 @@
+"""NovelView CPU rendering pipeline."""
