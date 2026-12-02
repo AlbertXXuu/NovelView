@@ -4,16 +4,38 @@ NovelView 从单张 RGB 照片和一段相机轨迹生成新视角。项目源�
 
 ## 本地运行
 
-使用 Python 3.12 及以上，并从此目录运行以下命令。已有相同版本的 Python 环境可直接复用。
+使用 Python 3.12 或更新版本。以下命令在仓库根目录的 Windows PowerShell 中按顺序运行。先确认 `python --version` 指向符合要求的解释器，再创建虚拟环境并安装依赖。
 
 ```powershell
-python -m pip install -r requirements.txt
-python -B -m novel_view --image examples/tum-rpy/source.png --camera examples/tum-rpy/camera.json --output outputs/tum-rpy
+python --version
+python -m venv .venv
+$novelPython = '.\.venv\Scripts\python.exe'
+& $novelPython -m pip install -r requirements.txt
+```
+
+下载官方 Hypersim Small 权重到临时位置，校验 SHA-256 后再放入模型目录。
+
+```powershell
+$weightUrl = 'https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Hypersim-Small/resolve/3bc65d4e14a6786a61acec16453c50e12bf5f338/depth_anything_v2_metric_hypersim_vits.pth'
+$temporaryWeight = 'outputs/weights/depth_weights.pth'
+$expectedHash = 'b782898d8a3e8be1f639de33837ed85e9b4b73e40f8f5e5cd99067588d722545'
+
+New-Item -ItemType Directory -Force (Split-Path -Parent $temporaryWeight) | Out-Null
+curl.exe --fail --location --output $temporaryWeight $weightUrl
+if ($LASTEXITCODE -ne 0) { throw '权重下载失败。' }
+if ((Get-FileHash -LiteralPath $temporaryWeight -Algorithm SHA256).Hash -ine $expectedHash) {
+    throw '权重的 SHA-256 与固定版本不符。'
+}
+Move-Item -LiteralPath $temporaryWeight -Destination 'novel_view/model/depth_weights.pth' -ErrorAction Stop
+```
+
+安装依赖后，如已放置通过校验的权重，可跳过下载步骤。另可使用 `--model-dir` 或环境变量 `NOVELVIEW_MODEL_DIR`，指向同时包含 `model.pt` 和 `depth_weights.pth` 的目录。CLI 会再次校验两份文件，随后可离线推理。
+
+```powershell
+& $novelPython -B -m novel_view --image examples/tum-rpy/source.png --camera examples/tum-rpy/camera.json --output outputs/tum-rpy
 ```
 
 `outputs/tum-rpy/` 包含 24 张独立 PNG 帧、动画 `demo.gif`、缩放后的 `source.png` 和 `manifest.json`。清单记录相机内参、相对位姿、输入文件与模型的 SHA-256、帧顺序及当前 CPU 耗时。再次运行时可指向另一个空输出目录。
-
-模型权重在本机已置于 `novel_view/model/depth_weights.pth`，本地 Git 忽略此文件。新安装可以将官方 Hypersim Small 权重重命名为 `depth_weights.pth` 并放到同一目录，或用 `--model-dir`（也可设环境变量 `NOVELVIEW_MODEL_DIR`）指向同时包含 `model.pt` 和权重的冻结目录。CLI 校验文件 SHA-256，加载后整条推理链可离线运行。[官方权重](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Hypersim-Small/resolve/3bc65d4e14a6786a61acec16453c50e12bf5f338/depth_anything_v2_metric_hypersim_vits.pth)
 
 | 文件 | SHA-256 |
 |---|---|
@@ -31,7 +53,8 @@ python -B -m novel_view --image examples/tum-rpy/source.png --camera examples/tu
 
 - [novel_view/__main__.py](novel_view/__main__.py) 读取图像和相机轨迹，调用模型并导出生成帧与清单。
 - [novel_view/model/](novel_view/model/) 保留冻结的深度预处理、遮挡投影、平面边界延拓和加载代码。第三方文件保留固定版本和许可。[Depth Anything V2 来源与许可](novel_view/model/vendor_depth_anything_v2/SOURCE.md)
-- [examples/tum-rpy/](examples/tum-rpy/) 保留 TUM RGB-D Freiburg 1 RPY 的一张公开样例。源图为帧 `1305031229.966160.png` 的 160×120 缩放图。相机文件中的 24 帧是固定演示轨迹。[TUM RGB-D 数据集与许可](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)
+- [examples/tum-rpy/](examples/tum-rpy/) 的样图取自 TUM RGB-D Benchmark 的 Freiburg 1 RPY 序列，由 `rgb/1305031229.966160.png` 从 640×480 双线性缩放至 160×120。随附相机文件记录本项目的 24 帧演示轨迹。原图采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。[TUM RGB-D 数据集及授权](https://cvg.cit.tum.de/data/datasets/rgbd-dataset#license)
+  数据集论文为 Jürgen Sturm、Nikolas Engelhard、Felix Endres、Wolfram Burgard 和 Daniel Cremers，[*A Benchmark for the Evaluation of RGB-D SLAM Systems*](https://doi.org/10.1109/IROS.2012.6385773)，IROS 2012。
 - AlvenX 官网的本地集成入口为 `/#demos` 中的 `/demos/novel-view/`。网页所需素材可从导出目录取用，其中逐帧 PNG 与清单用于查看实测生成结果。
 
 ## 本地验收
