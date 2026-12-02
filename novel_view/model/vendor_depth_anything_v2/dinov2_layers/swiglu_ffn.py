@@ -4,6 +4,9 @@
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
 
+# Modified by NovelView: implement SwiGLUFFNFused with PyTorch SwiGLUFFN.
+# This preserves the hidden-size adjustment from the fused variant.
+
 from typing import Callable, Optional
 
 from torch import Tensor, nn
