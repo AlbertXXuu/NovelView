@@ -6,11 +6,23 @@
 
 # NovelView
 
-[中文本地运行](#本地运行) · [English CPU setup](#english-cpu-setup)
+NovelView 从一张室内照片和相机轨迹生成新视角。拖动右侧画面，观察显示器相对墙面的移动。切到三维场景后，沿相机轨迹查看被遮挡的桌面怎样露出来。
 
-NovelView 从单张 RGB 照片和一段相机轨迹生成新视角。项目源于《深度学习》课程的单图新视角生成实验，保留已核验的 CPU 推理实现和本地复现入口。展示的相机运动适合小幅室内视差。
+**[打开 P12 交互演示](https://alvenx.com/demos/novel-view/p12/)　·　[下载离线演示](https://github.com/AlbertXXuu/NovelView/releases/download/p12-demo/NovelView-P12-demo.zip)　·　[技术与实验](docs/p12/)　·　[实测数据](docs/p12/results.json)**
 
-## 本地运行
+| 输入照片 | P12 生成的 40 个视角 |
+|:---:|:---:|
+| <img src="docs/p12/source.png" width="320" alt="一张双屏办公桌的输入照片"> | <img src="docs/p12/desk.gif" width="320" alt="新视角中近处的显示器相对远处墙面发生位移"> |
+
+**P12 保护版**在 TUM RGB-D 的一条公开轨迹上测试了 96 对图像，PSNR 为 **21.0627 dB**，SSIM 为 **0.795571**，单线程 CPU 平均每对 **4.6794 秒**。网页展示预先生成的帧和可交互的三维场景。P12 训练代码、推理实现和权重暂未发布。
+
+**Public release scope.** [Try P12](https://alvenx.com/demos/novel-view/p12/) or [download the offline viewer](https://github.com/AlbertXXuu/NovelView/releases/download/p12-demo/NovelView-P12-demo.zip). The viewer replays precomputed predictions and lets you rotate the 3D scene. P12 code and weights are currently private. The CPU instructions below run the earlier baseline.
+
+[基础版本地运行](#基础版本地运行) · [English CPU setup](#english-cpu-setup) · [许可与署名](#许可与署名)
+
+## 基础版本地运行
+
+下面的命令运行仓库已公开的基础版。P12 的评测数字只适用于上方演示对应的模型。
 
 使用 Python 3.12 或更新版本。以下命令在仓库根目录的 Windows PowerShell 中按顺序运行。先确认 `python --version` 指向符合要求的解释器，再创建虚拟环境并安装依赖。
 
@@ -82,7 +94,7 @@ Run the bundled trajectory. The CLI verifies both model files before running inf
 
 The output directory contains 24 PNG frames, `demo.gif`, the resized source image, and a camera manifest. Choose a new empty output directory for another run. The source image is a resized TUM RGB-D Benchmark Freiburg 1 RPY frame, `rgb/1305031229.966160.png`, licensed under CC BY 4.0. [Dataset and license](https://cvg.cit.tum.de/data/datasets/rgbd-dataset#license) · [Depth Anything V2 attribution](novel_view/model/vendor_depth_anything_v2/SOURCE.md) · [Browser replay](https://alvenx.com/demos/novel-view/)
 
-## 相机输入与运行方式
+## 基础版相机输入与运行方式
 
 - `--image` 指向本机 RGB 照片。程序将图像双线性缩放至 160×120。
 - `--camera` 指向 JSON。请按 160×120 像素尺寸提供 `source_intrinsics` 和 `target_intrinsics`，形状为 3×3。目标内参也可按位姿分别提供。
@@ -95,8 +107,13 @@ The output directory contains 24 PNG frames, `demo.gif`, the resized source imag
 - [novel_view/model/](novel_view/model/) 保留冻结的深度预处理、遮挡投影、平面边界延拓和加载代码。第三方文件保留固定版本和许可。[Depth Anything V2 来源与许可](novel_view/model/vendor_depth_anything_v2/SOURCE.md)
 - [examples/tum-rpy/](examples/tum-rpy/) 的样图取自 TUM RGB-D Benchmark 的 Freiburg 1 RPY 序列，由 `rgb/1305031229.966160.png` 从 640×480 双线性缩放至 160×120。随附相机文件记录本项目的 24 帧演示轨迹。原图采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。[TUM RGB-D 数据集及授权](https://cvg.cit.tum.de/data/datasets/rgbd-dataset#license)
   数据集论文为 Jürgen Sturm、Nikolas Engelhard、Felix Endres、Wolfram Burgard 和 Daniel Cremers，[*A Benchmark for the Evaluation of RGB-D SLAM Systems*](https://doi.org/10.1109/IROS.2012.6385773)，IROS 2012。
-- AlvenX 官网的本地集成入口为 `/#demos` 中的 `/demos/novel-view/`。网页所需素材可从导出目录取用，其中逐帧 PNG 与清单用于查看实测生成结果。
+- [P12 网页演示](https://alvenx.com/demos/novel-view/p12/)使用独立生成的模型输出。[基础版示例](https://alvenx.com/demos/novel-view/)对应下方命令行说明。
 
-## 本地验收
+## 早期基础版的本地验收
 
 2026-12-01 在 Windows、Python 3.13.5、PyTorch 2.14.1+cu130 上以单线程 CPU 执行上述入口。模型加载耗时 0.620 秒，包含一次深度估计的 24 帧生成耗时 1.663 秒。24 张 PNG、GIF 帧数及相机矩阵一一对应，零位姿第一帧和源图像素一致。另在禁用 Python 出站套接字的进程中复现单帧，结果与多帧运行的同一姿态逐像素一致。无效刚体变换被拒绝。此处耗时为该单图轨迹的记录。
+## 许可与署名
+
+本仓库已发布的原创代码采用 [MIT 许可](LICENSE)。第三方代码、数据、字体、模型与品牌素材保留各自的许可和权利。TUM 图像及衍生演示的作者、数据来源与处理说明见 [P12 的动画与来源](docs/p12/README.md#动画与来源)。网页内也提供相关字体和数据声明。
+
+The MIT license covers original code published here. Third-party software, models, images, fonts and brand assets retain their respective rights and terms. See [P12 attribution](docs/p12/README.md#动画与来源) and [upstream notices](novel_view/model/vendor_depth_anything_v2/SOURCE.md).
