@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use NovelView, please cite this release and the upstream datasets and models listed in THIRD_PARTY.md."
+type: software
+title: "NovelView P12: Single-image novel-view synthesis with a guarded Gaussian renderer"
+authors:
+  - name: "AlbertXXuu"
+    website: "https://github.com/AlbertXXuu"
+repository-code: "https://github.com/AlbertXXuu/NovelView"
+url: "https://github.com/AlbertXXuu/NovelView/releases/tag/p12-v1.0.0"
+version: "1.0.0"
+date-released: 2026-12-29
+license: MIT
+keywords:
+  - novel-view synthesis
+  - Gaussian splatting
+  - single-image 3D
+  - RGB-D
+  - PyTorch
+  - CPU inference

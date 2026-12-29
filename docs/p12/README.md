@@ -4,7 +4,9 @@
 
 相机移到桌边时，原图里被显示器挡住的桌面会露出来。P12 尝试从训练时见过的场景中找回这部分颜色。定位不可靠时，系统保留上一版 P11 的预测。
 
-**What is public?** The interactive demo, selected results and experiment notes describe P12. The source code and checkpoints for P12 remain private during the course. The public Python package runs the earlier baseline.
+[P12 推理源码](../../novel_view/p12/) · [权重与校验和](https://github.com/AlbertXXuu/NovelView/releases/tag/p12-v1.0.0) · [训练与消融代码](../../research/) · [第三方来源](../../THIRD_PARTY.md)
+
+**Reproduce a prediction.** Follow the [CPU quickstart](../../README.md) to render the desk example or the 24-pose trajectory below. The published weights also support refitting the Gaussian field and replaying the calibration. The [research notes](../../research/) list the data and intermediate caches needed for the other training stages.
 
 ## 亲手检查一个像素
 
@@ -64,5 +66,5 @@ Mac Studio 使用 MPS 进行跨场景训练。ARKitScenes 训练集有 793 个�
 
 - 本页和仓库首页的样例取自 [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset#license)。Jürgen Sturm、Nikolas Engelhard、Felix Endres、Wolfram Burgard 与 Daniel Cremers，[A Benchmark for the Evaluation of RGB-D SLAM Systems](https://doi.org/10.1109/IROS.2012.6385773)，IROS 2012。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。图像经缩放、重投影、模型生成与动画编码。办公桌来自 freiburg1_desk，24 帧动画的源图是 freiburg1_rpy 的 rgb/1305031239.193706.png。
 - [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) 提供单目深度估计。[上游版本与许可](../../novel_view/model/vendor_depth_anything_v2/SOURCE.md)。
-- [ARKitScenes](https://github.com/apple-aiml-research/ARKitScenes) 用于外部训练和跨场景对照。本次仅报告统计结果。
+- [ARKitScenes](https://github.com/apple-aiml-research/ARKitScenes) 用于外部训练和跨场景对照。发布包包含经过单图适配的学生模型，原始数据需另行获取。
 - [3D Gaussian Splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/) 是三维表示的研究参考。P12 使用有限邻域、前表面可见性与归一化加权的 CPU 近似渲染。

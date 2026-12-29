@@ -1,0 +1,52 @@
+{
+  "tag": "p12-v1.0.0",
+  "archives": {
+    "p12-depth.zip": {
+      "size": 45900561,
+      "sha256": "2a8d939fb1ffbec3376835f85ea5f6631d33b70276a69d19b013511d202a3f90",
+      "files": {
+        "depth_weights.pth": "c4f4793cb7192532fa03efbe90a89e4ff7bc16dd9088050fe71c213dcaa3af56"
+      }
+    },
+    "p12-scene.zip": {
+      "size": 28528271,
+      "sha256": "6d96cc0d95ef1c5e5e196358a5e093067358118e127949c0c86384f8d535dd40",
+      "files": {
+        "memory.pt": "eae4ea5464b8c52c3ce1598e9640d0a792582729aecb9252c0ff588292b7ca74",
+        "online.pt": "a41f4ac867a023739081efe7aefa4a790cc0efa5bebf4935f7d9d57a2979d858"
+      }
+    },
+    "p12-radiance.zip": {
+      "size": 12956519,
+      "sha256": "78f54cb6ae9719c8dd9b55f3aa108dcbd3146d409de022f7e68e991a773931e5",
+      "files": {
+        "p12.pt": "df0d608198ca57709230604f434d9afc535bc08b99a5d1bf248cc638b40130d6",
+        "p11.pt": "d7f2f08d258c4bde69d20bb8b16c03badee09fe40faf09b8b1994381e7ada491",
+        "p10.pt": "51c2d539fbcf824f30556aeb2ce2f83e4ec1b227ab4ef4c9011076fd99931dcd",
+        "p9.pt": "63ffc3f7428aee324620ccf39d3f118c99b4f9d9011256d1fc98156003f83433",
+        "p8.pt": "10fa13d57eb76cbbcd3ade35e744332a4159797c8669fe6efd5aac5d283e9056"
+      }
+    },
+    "p12-networks.zip": {
+      "size": 27340805,
+      "sha256": "4f46e9c6f289dfc4f24e146c0640412451714dbeb4be827f57bcd81a8960cb4a",
+      "files": {
+        "adaptive.pt": "de9c786f9c8300bd459a22c6ca9094fb2199f180750446cb5e0a5db0c5f1eb13",
+        "align.pt": "2bd7c332693256d1d6e7e52a260fa8035386290b22ac176637628c30686713eb",
+        "blend.pt": "a67c012ef9920e2351e9a355c78d95a2445c8d844bf9d8391fd89a880e1f3b7a",
+        "border.pt": "1f031a0ea55d72f02d09fcb58cb472cc91adac4455a93970fa9ae2cb2982463a",
+        "continuous.pt": "3c4ab31730b257b83ed88bd0105f2fcd413679999533031da420e362f69aff92",
+        "features.pt": "1cd2950dde48d77c9546fad3463f4e4185d61cb42f03d818106c46c48e8e0eb6",
+        "model.pt": "fa7ffbca306701930b7bc5b13df451bede2f7aef0cb4ca3e4487e583d90e1475",
+        "multidepth.pt": "b83d199cbdc12908e8bffa0bd06dfd1678ede902c424847d2995f4486087e4aa",
+        "refiner.pt": "1cc5296cb2b5f379501be839b419ccdb0c30293f931b1e61350a323b823dfaa2",
+        "region.pt": "c2c115cd3bb2dfc4bc025c42a32814e9be6494c590bc3bc148e97192c5a0229a",
+        "repair.pt": "eb4ba89c5100403d29d4bf441f40bac408bf2d15b85f26fe8b815d1877d35773",
+        "repair_p1.pt": "a6e2370dd2f13241919805cb7a549c69633f65cd7de37fe891f08de2e206f8bf",
+        "routing.pt": "9f20280e8c91e47d95800690ec11363b1291497b33af6e5a7310a319bd7c485a",
+        "subpixel.pt": "73e8e75fcdc96e38df2222f0c14518de69b2b2834b9ad7e20defbaba9737a696",
+        "supervised_depth.pt": "e51cf1a1e5245bd590cee540b0de91a807a0b31b627b8d534fab0ad08d0e7cdd"
+      }
+    }
+  }
+}
