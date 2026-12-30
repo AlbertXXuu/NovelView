@@ -1,10 +1,14 @@
 """Render NovelView P12 predictions from one RGB image and a camera track."""
 
 import argparse
+import errno
 from hashlib import sha256
 from io import BytesIO
 import json
+import os
 from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import numpy as np
@@ -37,8 +41,73 @@ def render(model, image, source_k, target_k, transforms):
     return frames
 
 
+def _publish_new(staged, output):
+    """Install the whole directory in one operation, even when exporters race."""
+    if os.name == "nt":
+        staged.rename(output)  # Windows rename refuses an existing destination.
+        return
+
+    # Ordinary POSIX rename can replace an empty directory, even after an
+    # existence check. Require the OS's exclusive variant at the commit point.
+    from ctypes import CDLL, c_char_p, c_int, c_uint, get_errno
+
+    libc = CDLL(None, use_errno=True)
+    source, destination = os.fsencode(staged), os.fsencode(output)
+    if sys.platform == "linux" and hasattr(libc, "renameat2"):
+        rename = libc.renameat2
+        rename.argtypes = [c_int, c_char_p, c_int, c_char_p, c_uint]
+        at_fdcwd, rename_noreplace = -100, 1
+        result = rename(at_fdcwd, source, at_fdcwd, destination, rename_noreplace)
+    elif sys.platform == "darwin" and hasattr(libc, "renamex_np"):
+        rename = libc.renamex_np
+        rename.argtypes = [c_char_p, c_char_p, c_uint]
+        rename_excl = 4
+        result = rename(source, destination, rename_excl)
+    else:
+        raise OSError(errno.ENOSYS, "Exclusive directory rename unavailable", str(output))
+    if result:
+        code = get_errno()
+        raise OSError(code, os.strerror(code), str(output))
+
+
+def _check_png(path, expected):
+    with Image.open(path, formats=["PNG"]) as saved:
+        if saved.size != expected.size or saved.mode != "RGB" or saved.tobytes() != expected.tobytes():
+            raise ValueError(f"Invalid exported image: {path.name}")
+
+
+def _write_export(staged, image, frames, info):
+    (staged / "frames").mkdir(parents=True)
+    image.save(staged / "source.png")
+    for name, frame in zip(info["frame_files"], frames, strict=True):
+        frame.save(staged / name)
+    duration = info["frame_duration_ms"]
+    frames[0].save(staged / "demo.gif", save_all=True, append_images=frames[1:],
+                   duration=duration, loop=0)
+
+    # Decode every GIF frame. Identical poses can coalesce into longer frames.
+    times = []
+    with Image.open(staged / "demo.gif", formats=["GIF"]) as replay:
+        for i in range(replay.n_frames):
+            replay.seek(i)
+            replay.load()
+            if replay.size != image.size:
+                raise ValueError("Unexpected GIF dimensions.")
+            times.append(replay.info["duration"])
+    if any(t <= 0 or t % duration for t in times) or sum(times) != duration * len(frames):
+        raise ValueError("Unexpected GIF duration.")
+    info["gif_durations_ms"] = times
+    manifest = staged / "manifest.json"
+    manifest.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    if json.loads(manifest.read_text(encoding="utf-8")) != info:
+        raise ValueError("Unexpected export manifest.")
+    _check_png(staged / "source.png", image)
+    for name, frame in zip(info["frame_files"], frames, strict=True):
+        _check_png(staged / name, frame)
+
+
 def run(args):
-    if args.output.exists():
+    if os.path.lexists(args.output):
         raise ValueError("Choose a new output directory.")
     if args.threads < 1:
         raise ValueError("The CPU thread count must be positive.")
@@ -59,26 +128,8 @@ def run(args):
     t1 = perf_counter()
     frames = render(model, image, *camera)
     t2 = perf_counter()
-    args.output.mkdir(parents=True, exist_ok=False)
-    folder = args.output / "frames"
-    folder.mkdir()
-    image.save(args.output / "source.png")
-    paths = []
-    for i, frame in enumerate(frames):
-        name = f"frames/frame-{i:03d}.png"
-        frame.save(args.output / name)
-        paths.append(name)
-    frames[0].save(args.output / "demo.gif", save_all=True, append_images=frames[1:],
-                   duration=100, loop=0)
-    # PNGs always preserve the original pose order, even if GIF frames coalesce.
-    with Image.open(args.output / "demo.gif") as replay:
-        times = []
-        for i in range(replay.n_frames):
-            replay.seek(i)
-            times.append(replay.info["duration"])
-    if sum(times) != 100 * len(paths):
-        raise ValueError("Unexpected GIF duration.")
     source_k, target_k, poses = camera
+    paths = [f"frames/frame-{i:03d}.png" for i in range(len(poses))]
     info = {
         "model": INDEX["tag"],
         "refit_sha256": digest(args.refit) if args.refit else None,
@@ -86,7 +137,6 @@ def run(args):
         "camera_input_sha256": sha256(camera_bytes).hexdigest(),
         "frame_files": paths,
         "frame_duration_ms": 100,
-        "gif_durations_ms": times,
         "size": list(image.size),
         "source_intrinsics": source_k.tolist(),
         "target_intrinsics": target_k.tolist(),
@@ -95,7 +145,11 @@ def run(args):
         "load_seconds": t1 - t0,
         "render_seconds": t2 - t1,
     }
-    (args.output / "manifest.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=args.output.parent, prefix=".novelview-") as tmp:
+        staged = Path(tmp) / "export"
+        _write_export(staged, image, frames, info)
+        _publish_new(staged, args.output)
     print(f"P12: {len(paths)} frame(s), load {t1-t0:.3f}s, render {t2-t1:.3f}s. Output: {args.output}")
 
 
